@@ -87,17 +87,18 @@ class LoanDocumentController extends Controller
 
     public function show(Loan $loan, LoanDocument $document)
     {
+        $user = $this->resolveAdminUser();
+
         // Authorize using the existing LoanPolicy
-        Gate::authorize('view', $loan);
+        Gate::forUser($user)->authorize('view', $loan);
 
         // Ensure the document actually belongs to this loan
         if ($document->loan_id !== $loan->id) {
             abort(404, 'Dokumen tidak ditemukan untuk pinjaman ini.');
         }
 
-        $user = auth()->user();
-        if ($user->role === 'member') {
-            if (!$user->member || $loan->member_id !== $user->member->id) {
+        if (!$user || $user->role === 'member') {
+            if (!$user || !$user->member || $loan->member_id !== $user->member->id) {
                 abort(403, 'Anda tidak diizinkan melihat dokumen pinjaman ini.');
             }
         }

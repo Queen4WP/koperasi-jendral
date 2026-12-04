@@ -34,7 +34,7 @@ class DisbursementController extends Controller
     public function store(DisburseLoanRequest $request, Loan $loan)
     {
         try {
-            $adminId = auth()->id();
+            $adminId = $this->resolveAdminUser()?->id;
             
             DB::transaction(function () use ($loan, $adminId, $request) {
                 // Authoritative loan amount from database (cannot be tampered by HTTP payload)

@@ -28,7 +28,7 @@ class OfficePaymentController extends Controller
         ]);
 
         try {
-            $this->savingsService->recordOfficePayment($saving->id, auth()->id(), $request->catatan);
+            $this->savingsService->recordOfficePayment($saving->id, $this->resolveAdminUser()?->id, $request->catatan);
             return redirect()->back()->with('success', 'Pembayaran simpanan langsung di kantor berhasil dicatat.');
         } catch (Exception $e) {
             return redirect()->back()->with('error', $e->getMessage());
@@ -42,7 +42,7 @@ class OfficePaymentController extends Controller
         ]);
 
         try {
-            $this->loanPaymentService->recordOfficePayment($installment->id, auth()->id(), $request->catatan);
+            $this->loanPaymentService->recordOfficePayment($installment->id, $this->resolveAdminUser()?->id, $request->catatan);
             return redirect()->back()->with('success', 'Pembayaran angsuran langsung di kantor berhasil dicatat.');
         } catch (Exception $e) {
             return redirect()->back()->with('error', $e->getMessage());

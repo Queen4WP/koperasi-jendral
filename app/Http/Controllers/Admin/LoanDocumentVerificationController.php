@@ -28,11 +28,13 @@ class LoanDocumentVerificationController extends Controller
             abort(404, 'Dokumen tidak ditemukan untuk pinjaman ini.');
         }
 
+        $admin = $this->resolveAdminUser();
+
         // 2. Authorization
-        Gate::authorize('verify', $document);
+        Gate::forUser($admin)->authorize('verify', $document);
 
         // 3. Admin ID
-        $adminId = auth()->id();
+        $adminId = $admin?->id;
 
         // 4. Call Service
         try {
@@ -52,11 +54,13 @@ class LoanDocumentVerificationController extends Controller
             abort(404, 'Dokumen tidak ditemukan untuk pinjaman ini.');
         }
 
+        $admin = $this->resolveAdminUser();
+
         // 2. Authorization
-        Gate::authorize('verify', $document);
+        Gate::forUser($admin)->authorize('verify', $document);
 
         // 3. Admin ID
-        $adminId = auth()->id();
+        $adminId = $admin?->id;
 
         // 4. Call Service
         try {

@@ -77,7 +77,7 @@ class SavingsController extends Controller
     public function approvePayment(SavingsTransaction $transaction)
     {
         try {
-            $this->savingsService->markPaymentSuccess($transaction->id, auth()->id());
+            $this->savingsService->markPaymentSuccess($transaction->id, $this->resolveAdminUser()?->id);
             return redirect()->back()->with('success', 'Pembayaran simpanan berhasil diverifikasi dan disetujui.');
         } catch (Exception $e) {
             return redirect()->back()->with('error', $e->getMessage());
@@ -93,7 +93,7 @@ class SavingsController extends Controller
         ]);
 
         try {
-            $this->savingsService->markPaymentFailed($transaction->id, auth()->id(), $request->catatan);
+            $this->savingsService->markPaymentFailed($transaction->id, $this->resolveAdminUser()?->id, $request->catatan);
             return redirect()->back()->with('success', 'Pembayaran simpanan telah ditolak.');
         } catch (Exception $e) {
             return redirect()->back()->with('error', $e->getMessage());

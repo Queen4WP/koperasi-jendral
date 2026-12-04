@@ -138,15 +138,6 @@
                 }
             });
         </script>
-
-        <div style="margin-top: 20px; padding-top: 16px; border-top: 1px dashed #e2e8f0;">
-            <form action="{{ route('karyawan.simulate_payroll_cut') }}" method="POST">
-                @csrf
-                <button type="submit" style="width: 100%; background: #059669; color: #FFFFFF; border: none; padding: 10px; border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer;">
-                    <i class="fa-solid fa-play"></i> Simulasi Eksekusi Potong Gaji Bulan Ini
-                </button>
-            </form>
-        </div>
     </div>
 
     <!-- 2. PROYEKSI SETTLEMENT SAAT RESIGN (PRD RULE) -->

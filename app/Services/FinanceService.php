@@ -43,8 +43,8 @@ class FinanceService
         $totalSimpananMasuk = (float) Saving::where('status', 'paid')->sum('nominal');
         $totalAngsuranMasuk = (float) LoanInstallment::where('status', 'paid')->sum('total_angsuran');
         
-        // Base modal awal kas operasional koperasi (Rp 50.000.000 jika data awal)
-        $baseModalKas = 50000000.0;
+        // Base modal awal kas operasional koperasi (dapat dikonfigurasi di system_settings)
+        $baseModalKas = (float) \App\Models\SystemSetting::get('finance_base_modal_kas', 50000000.0);
         $totalKasMasuk = $baseModalKas + $totalSimpananMasuk + $totalAngsuranMasuk;
 
         // 4. Arus kas keluar (Pinjaman dicairkan + Penarikan simpanan)

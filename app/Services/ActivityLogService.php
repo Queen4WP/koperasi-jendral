@@ -74,7 +74,13 @@ class ActivityLogService
         ?array $metadata = null,
         ?int $actorId = null
     ): ActivityLog {
-        $actorId = $actorId ?? (auth()->check() ? auth()->id() : null);
+        $actorId = $actorId
+            ?? auth('admin')->id()
+            ?? auth('finance')->id()
+            ?? auth('kasir')->id()
+            ?? auth('karyawan')->id()
+            ?? auth('web')->id()
+            ?? (auth()->check() ? auth()->id() : null);
 
         $ipAddress = null;
         $userAgent = null;

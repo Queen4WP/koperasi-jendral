@@ -16,10 +16,10 @@ Route::get('/contact', fn() => redirect()->route('public.contact'));
 // Member Guest Authentication Routes
 Route::middleware('guest:web')->group(function () {
     Route::get('/login', [\App\Http\Controllers\Auth\LoginController::class, 'create'])->name('login');
-    Route::post('/login', [\App\Http\Controllers\Auth\LoginController::class, 'store'])->name('login.store');
+    Route::post('/login', [\App\Http\Controllers\Auth\LoginController::class, 'store'])->middleware('throttle:15,1')->name('login.store');
     
     Route::get('/register', [\App\Http\Controllers\Auth\RegisterController::class, 'create'])->name('register');
-    Route::post('/register', [\App\Http\Controllers\Auth\RegisterController::class, 'store'])->name('register.store');
+    Route::post('/register', [\App\Http\Controllers\Auth\RegisterController::class, 'store'])->middleware('throttle:10,1')->name('register.store');
 });
 
 // Member Logout Route
@@ -29,10 +29,23 @@ Route::post('/logout', [\App\Http\Controllers\Auth\LoginController::class, 'dest
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('guest:admin')->group(function () {
         Route::get('/login', [\App\Http\Controllers\Admin\Auth\AdminLoginController::class, 'create'])->name('login');
-        Route::post('/login', [\App\Http\Controllers\Admin\Auth\AdminLoginController::class, 'store'])->name('login.store');
+        Route::post('/login', [\App\Http\Controllers\Admin\Auth\AdminLoginController::class, 'store'])->middleware('throttle:15,1')->name('login.store');
     });
 
     Route::post('/logout', [\App\Http\Controllers\Admin\Auth\AdminLoginController::class, 'destroy'])->middleware('auth:admin')->name('logout');
+});
+
+// Shared Protected Document & Payment Proof Routes (Member own or Admin)
+Route::middleware(['auth:web,admin'])->group(function () {
+    Route::get('/loans/{loan}/documents/{document}', [\App\Http\Controllers\LoanDocumentController::class, 'show'])->name('member.loans.documents.show')->scopeBindings();
+    Route::get('/payments/savings-transactions/{transaction}/proof', [\App\Http\Controllers\PaymentProofController::class, 'showSavingsProof'])->name('payments.savings.proof');
+    Route::get('/payments/loan-payments/{payment}/proof', [\App\Http\Controllers\PaymentProofController::class, 'showLoanProof'])->name('payments.loans.proof');
+});
+
+// Shared Notifications (All Authenticated Portal Guards)
+Route::middleware(['auth:web,admin,finance,kasir,karyawan'])->group(function () {
+    Route::post('/notifications/{notification}/read', [\App\Http\Controllers\NotificationController::class, 'markAsRead'])->name('notifications.read');
+    Route::post('/notifications/read-all', [\App\Http\Controllers\NotificationController::class, 'markAllAsRead'])->name('notifications.read_all');
 });
 
 // Member Protected Portal
@@ -56,17 +69,8 @@ Route::middleware(['auth:web'])->group(function () {
     Route::post('/loans', [\App\Http\Controllers\LoanController::class, 'store'])->name('member.loans.store');
     Route::get('/loans/{loan}', [\App\Http\Controllers\LoanController::class, 'show'])->name('member.loans.show');
     Route::post('/loans/{loan}/documents', [\App\Http\Controllers\LoanDocumentController::class, 'store'])->name('member.loans.documents.store');
-    Route::get('/loans/{loan}/documents/{document}', [\App\Http\Controllers\LoanDocumentController::class, 'show'])->name('member.loans.documents.show')->scopeBindings();
     
     Route::post('/installments/{installment}/pay', [\App\Http\Controllers\LoanPaymentController::class, 'store'])->name('member.loan-payments.store');
-
-    // Payment Proofs (member own or admin)
-    Route::get('/payments/savings-transactions/{transaction}/proof', [\App\Http\Controllers\PaymentProofController::class, 'showSavingsProof'])->name('payments.savings.proof');
-    Route::get('/payments/loan-payments/{payment}/proof', [\App\Http\Controllers\PaymentProofController::class, 'showLoanProof'])->name('payments.loans.proof');
-
-    // Notifications (Authenticated)
-    Route::post('/notifications/{notification}/read', [\App\Http\Controllers\NotificationController::class, 'markAsRead'])->name('notifications.read');
-    Route::post('/notifications/read-all', [\App\Http\Controllers\NotificationController::class, 'markAllAsRead'])->name('notifications.read_all');
 });
 
 // Admin Protected Portal
@@ -124,7 +128,7 @@ Route::middleware(['auth:admin', \App\Http\Middleware\AdminMiddleware::class])->
 Route::prefix('finance')->name('finance.')->group(function () {
     Route::middleware('guest:finance')->group(function () {
         Route::get('/login', [\App\Http\Controllers\Finance\Auth\FinanceLoginController::class, 'create'])->name('login');
-        Route::post('/login', [\App\Http\Controllers\Finance\Auth\FinanceLoginController::class, 'store'])->name('login.store');
+        Route::post('/login', [\App\Http\Controllers\Finance\Auth\FinanceLoginController::class, 'store'])->middleware('throttle:15,1')->name('login.store');
     });
 
     Route::post('/logout', [\App\Http\Controllers\Finance\Auth\FinanceLoginController::class, 'destroy'])
@@ -150,7 +154,7 @@ Route::prefix('finance')->name('finance.')->group(function () {
 Route::prefix('kasir')->name('kasir.')->group(function () {
     Route::middleware('guest:kasir')->group(function () {
         Route::get('/login', [\App\Http\Controllers\Kasir\Auth\KasirLoginController::class, 'create'])->name('login');
-        Route::post('/login', [\App\Http\Controllers\Kasir\Auth\KasirLoginController::class, 'store'])->name('login.store');
+        Route::post('/login', [\App\Http\Controllers\Kasir\Auth\KasirLoginController::class, 'store'])->middleware('throttle:15,1')->name('login.store');
     });
 
     Route::post('/logout', [\App\Http\Controllers\Kasir\Auth\KasirLoginController::class, 'destroy'])
@@ -193,7 +197,7 @@ Route::prefix('kasir')->name('kasir.')->group(function () {
 Route::prefix('karyawan')->name('karyawan.')->group(function () {
     Route::middleware('guest:karyawan')->group(function () {
         Route::get('/login', [\App\Http\Controllers\Karyawan\Auth\KaryawanLoginController::class, 'create'])->name('login');
-        Route::post('/login', [\App\Http\Controllers\Karyawan\Auth\KaryawanLoginController::class, 'store'])->name('login.store');
+        Route::post('/login', [\App\Http\Controllers\Karyawan\Auth\KaryawanLoginController::class, 'store'])->middleware('throttle:15,1')->name('login.store');
     });
 
     Route::post('/logout', [\App\Http\Controllers\Karyawan\Auth\KaryawanLoginController::class, 'destroy'])
@@ -203,7 +207,6 @@ Route::prefix('karyawan')->name('karyawan.')->group(function () {
     Route::middleware(['auth:karyawan', \App\Http\Middleware\KaryawanMiddleware::class])->group(function () {
         Route::get('/dashboard', [\App\Http\Controllers\Karyawan\KaryawanController::class, 'dashboard'])->name('dashboard');
         Route::post('/payroll-setting', [\App\Http\Controllers\Karyawan\KaryawanController::class, 'updatePayrollSetting'])->name('payroll_setting.update');
-        Route::post('/simulate-payroll-cut', [\App\Http\Controllers\Karyawan\KaryawanController::class, 'simulatePayrollCut'])->name('simulate_payroll_cut');
 
         // Karyawan Capital Loan Management (Option B)
         Route::get('/loans', [\App\Http\Controllers\Karyawan\KaryawanLoanController::class, 'index'])->name('loans.index');

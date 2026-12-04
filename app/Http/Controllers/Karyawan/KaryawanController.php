@@ -88,16 +88,4 @@ class KaryawanController extends Controller
             return back()->with('error', $e->getMessage());
         }
     }
-
-    public function simulatePayrollCut()
-    {
-        try {
-            $result = $this->karyawanService->processMonthlyPayrollDeduction(auth('karyawan')->user());
-            $message = "Simulasi potong gaji bulanan sukses! Total dipotong: Rp " . number_format($result['total_deducted'], 0, ',', '.') . ". " . implode(' ', $result['messages']);
-
-            return back()->with('success', $message);
-        } catch (Exception $e) {
-            return back()->with('error', $e->getMessage());
-        }
-    }
 }

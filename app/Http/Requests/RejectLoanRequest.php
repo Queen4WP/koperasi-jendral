@@ -8,7 +8,8 @@ class RejectLoanRequest extends FormRequest
 {
     public function authorize()
     {
-        return $this->user() && $this->user()->role === 'admin';
+        $user = auth('admin')->user() ?? $this->user();
+        return $user !== null && $user->role === 'admin';
     }
 
     public function rules()

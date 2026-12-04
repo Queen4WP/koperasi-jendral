@@ -56,7 +56,7 @@ class LoanReviewController extends Controller
     public function startReview(Loan $loan)
     {
         try {
-            $adminId = auth()->id();
+            $adminId = $this->resolveAdminUser()?->id;
             $this->loanService->startReview($loan->id, $adminId);
             return redirect()->back()->with('success', 'Review pinjaman dimulai.');
         } catch (Exception $e) {
@@ -67,7 +67,7 @@ class LoanReviewController extends Controller
     public function approve(Loan $loan)
     {
         try {
-            $adminId = auth()->id();
+            $adminId = $this->resolveAdminUser()?->id;
             $this->loanService->approveLoan($loan->id, $adminId);
             return redirect()->back()->with('success', 'Pinjaman disetujui.');
         } catch (Exception $e) {
@@ -78,7 +78,7 @@ class LoanReviewController extends Controller
     public function reject(RejectLoanRequest $request, Loan $loan)
     {
         try {
-            $adminId = auth()->id();
+            $adminId = $this->resolveAdminUser()?->id;
             $this->loanService->rejectLoan($loan->id, $adminId, $request->rejection_reason);
             return redirect()->back()->with('success', 'Pinjaman ditolak.');
         } catch (Exception $e) {

@@ -48,13 +48,6 @@
                             <span>Masuk Portal Anggota</span>
                             <i class="fa-solid fa-arrow-right"></i>
                         </a>
-                        <div class="demo-cred-box">
-                            <span class="demo-cred-label">Akun Demo:</span>
-                            <code>budi@gmail.com</code>
-                            <button type="button" class="btn-copy-cred" onclick="copyCred('budi@gmail.com', 'password123', this)" title="Salin kredensial">
-                                <i class="fa-regular fa-copy"></i>
-                            </button>
-                        </div>
                     </div>
                 </div>
 
@@ -77,13 +70,6 @@
                             <span>Masuk Portal Karyawan</span>
                             <i class="fa-solid fa-arrow-right"></i>
                         </a>
-                        <div class="demo-cred-box">
-                            <span class="demo-cred-label">Akun Demo:</span>
-                            <code>karyawan@kopin.id</code>
-                            <button type="button" class="btn-copy-cred" onclick="copyCred('karyawan@kopin.id', 'password123', this)" title="Salin kredensial">
-                                <i class="fa-regular fa-copy"></i>
-                            </button>
-                        </div>
                     </div>
                 </div>
             </div>
@@ -112,13 +98,6 @@
                             <span>Masuk Kasir</span>
                             <i class="fa-solid fa-arrow-right"></i>
                         </a>
-                        <div class="demo-cred-box">
-                            <span class="demo-cred-label">Akun Demo:</span>
-                            <code>kasir@kopin.id</code>
-                            <button type="button" class="btn-copy-cred" onclick="copyCred('kasir@kopin.id', 'password123', this)" title="Salin kredensial">
-                                <i class="fa-regular fa-copy"></i>
-                            </button>
-                        </div>
                     </div>
                 </div>
 
@@ -141,13 +120,6 @@
                             <span>Masuk Finance</span>
                             <i class="fa-solid fa-arrow-right"></i>
                         </a>
-                        <div class="demo-cred-box">
-                            <span class="demo-cred-label">Akun Demo:</span>
-                            <code>finance@kopin.id</code>
-                            <button type="button" class="btn-copy-cred" onclick="copyCred('finance@kopin.id', 'password123', this)" title="Salin kredensial">
-                                <i class="fa-regular fa-copy"></i>
-                            </button>
-                        </div>
                     </div>
                 </div>
 
@@ -170,13 +142,6 @@
                             <span>Masuk Admin</span>
                             <i class="fa-solid fa-arrow-right"></i>
                         </a>
-                        <div class="demo-cred-box">
-                            <span class="demo-cred-label">Akun Demo:</span>
-                            <code>admin@kopin.id</code>
-                            <button type="button" class="btn-copy-cred" onclick="copyCred('admin@kopin.id', 'password123', this)" title="Salin kredensial">
-                                <i class="fa-regular fa-copy"></i>
-                            </button>
-                        </div>
                     </div>
                 </div>
             </div>
@@ -432,44 +397,6 @@
 .btn-portal-admin { background: #1E293B; color: #FFFFFF; }
 .btn-portal-admin:hover { background: #0F172A; }
 
-.demo-cred-box {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: #FFFFFF;
-    border: 1px dashed #CBD5E1;
-    border-radius: 6px;
-    padding: 4px 8px;
-    font-size: 11px;
-}
-
-.demo-cred-label {
-    color: #94A3B8;
-    font-size: 10px;
-}
-
-.demo-cred-box code {
-    color: #334155;
-    font-family: monospace;
-    font-weight: 600;
-    font-size: 11px;
-}
-
-.btn-copy-cred {
-    background: none;
-    border: none;
-    color: #64748B;
-    cursor: pointer;
-    padding: 2px 4px;
-    border-radius: 4px;
-    font-size: 12px;
-    transition: color 0.15s;
-}
-
-.btn-copy-cred:hover {
-    color: #059669;
-}
-
 .login-modal-footer {
     display: flex;
     align-items: center;
@@ -533,20 +460,4 @@
             closeLoginModal();
         }
     });
-
-    // Fungsi salin kredensial cepat ke clipboard
-    function copyCred(email, password, btnElement) {
-        const text = `Email: ${email}\nPassword: ${password}`;
-        if (navigator.clipboard) {
-            navigator.clipboard.writeText(email).then(() => {
-                const originalHtml = btnElement.innerHTML;
-                btnElement.innerHTML = '<i class="fa-solid fa-check" style="color: #059669;"></i>';
-                btnElement.title = 'Email tersalin!';
-                setTimeout(() => {
-                    btnElement.innerHTML = originalHtml;
-                    btnElement.title = 'Salin kredensial';
-                }, 2000);
-            });
-        }
-    }
 </script>

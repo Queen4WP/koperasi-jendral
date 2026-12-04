@@ -19,10 +19,27 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        if ($this->app->environment('production')) {
+            \Illuminate\Support\Facades\URL::forceScheme('https');
+        }
+
         \Illuminate\Support\Facades\View::composer('layouts.app', function ($view) {
-            $user = (request()->is('admin*') && auth('admin')->check())
-                ? auth('admin')->user()
-                : (auth('web')->check() ? auth('web')->user() : auth()->user());
+            if (request()->is('kasir*')) {
+                $user = auth('kasir')->user() ?? auth('web')->user();
+            } elseif (request()->is('finance*')) {
+                $user = auth('finance')->user() ?? auth('web')->user();
+            } elseif (request()->is('karyawan*')) {
+                $user = auth('karyawan')->user() ?? auth('web')->user();
+            } elseif (request()->is('admin*')) {
+                $user = auth('admin')->user() ?? auth('web')->user();
+            } else {
+                $user = auth('web')->user()
+                    ?? auth('admin')->user()
+                    ?? auth('finance')->user()
+                    ?? auth('kasir')->user()
+                    ?? auth('karyawan')->user()
+                    ?? auth()->user();
+            }
 
             if ($user) {
                 $userNotifications = \App\Models\Notification::where('user_id', $user->id)

@@ -2,6 +2,7 @@
 
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('savings:send-reminders', function () {
     $this->info('Mengirim notifikasi pengingat Simpanan Wajib (Gotong Royong tone)...');
@@ -57,3 +58,6 @@ Artisan::command('payroll:process-monthly', function () {
     }
     $this->info("Pemotongan payroll selesai untuk {$totalCount} akun karyawan.");
 })->purpose('Eksekusi otomatis potong gaji simpanan sukarela dan angsuran pinjaman karyawan');
+
+Schedule::command('savings:send-reminders')->twiceMonthly(15, 20, '08:00');
+Schedule::command('payroll:process-monthly')->lastDayOfMonth('17:00');

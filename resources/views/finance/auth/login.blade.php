@@ -189,7 +189,7 @@
                 @csrf
                 <div class="form-group">
                     <label class="form-label" for="email">Email Finance</label>
-                    <input type="email" name="email" id="email" class="form-input" value="{{ old('email', 'finance@kopin.id') }}" required autofocus placeholder="finance@kopin.id">
+                    <input type="email" name="email" id="email" class="form-input" value="{{ old('email') }}" required autofocus placeholder="finance@kopin.id">
                 </div>
 
                 <div class="form-group">
@@ -201,15 +201,6 @@
                     <i class="fa-solid fa-arrow-right-to-bracket"></i> Masuk ke Portal Finance
                 </button>
             </form>
-
-            <div class="demo-box">
-                <div style="font-weight: 700; margin-bottom: 4px;">Akun Demo Finance:</div>
-                <div>Email: <code>finance@kopin.id</code></div>
-                <div>Password: <code>password</code></div>
-                <button type="button" class="demo-fill-btn" onclick="document.getElementById('email').value='finance@kopin.id'; document.getElementById('password').value='password';">
-                    Isi Otomatis Kredensial Demo
-                </button>
-            </div>
 
             <div style="text-align: center; margin-top: 16px; font-size: 12px; color: #64748b;">
                 <a href="{{ route('home') }}" style="color: #64748b; text-decoration: none;">&larr; Kembali ke Beranda</a>

@@ -21,9 +21,10 @@ class NotificationController extends Controller
      */
     public function markAsRead(Notification $notification)
     {
-        Gate::authorize('update', $notification);
+        $user = $this->resolveAnyUser();
+        Gate::forUser($user)->authorize('update', $notification);
 
-        $this->notificationService->markAsRead($notification, auth()->user());
+        $this->notificationService->markAsRead($notification, $user);
 
         if (request()->wantsJson()) {
             return response()->json(['success' => true]);
@@ -37,7 +38,8 @@ class NotificationController extends Controller
      */
     public function markAllAsRead()
     {
-        $count = $this->notificationService->markAllAsRead(auth()->user());
+        $user = $this->resolveAnyUser();
+        $count = $this->notificationService->markAllAsRead($user);
 
         if (request()->wantsJson()) {
             return response()->json(['success' => true, 'updated_count' => $count]);

@@ -10,9 +10,9 @@ class PaymentProofController extends Controller
 {
     public function showSavingsProof(SavingsTransaction $transaction)
     {
-        $user = auth()->user();
-        if ($user->role !== 'admin') {
-            if (!$user->member || $transaction->saving->member_id !== $user->member->id) {
+        $user = $this->resolveAdminUser();
+        if (!$user || $user->role !== 'admin') {
+            if (!$user || !$user->member || $transaction->saving->member_id !== $user->member->id) {
                 abort(403, 'Anda tidak berhak mengakses bukti pembayaran ini.');
             }
         }
@@ -27,9 +27,9 @@ class PaymentProofController extends Controller
 
     public function showLoanProof(LoanPayment $payment)
     {
-        $user = auth()->user();
-        if ($user->role !== 'admin') {
-            if (!$user->member || $payment->installment->loan->member_id !== $user->member->id) {
+        $user = $this->resolveAdminUser();
+        if (!$user || $user->role !== 'admin') {
+            if (!$user || !$user->member || $payment->installment->loan->member_id !== $user->member->id) {
                 abort(403, 'Anda tidak berhak mengakses bukti pembayaran ini.');
             }
         }

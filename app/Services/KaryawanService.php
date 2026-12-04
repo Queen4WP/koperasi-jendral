@@ -94,10 +94,16 @@ class KaryawanService
                 'messages' => [],
             ];
 
-            // 1. Potong gaji untuk Simpanan Sukarela
-            if ($setting->is_active && $setting->nominal_sukarela_bulanan > 0) {
+            $monthPrefix = date('Ym');
+
+            // 1. Potong gaji untuk Simpanan Sukarela (idempoten per bulan)
+            $alreadyDeductedSukarela = SavingsTransaction::whereHas('savings', function ($q) use ($member) {
+                $q->where('member_id', $member->id);
+            })->where('payment_reference', 'like', "PAYROLL-SUK-{$monthPrefix}-%")->exists();
+
+            if (!$alreadyDeductedSukarela && $setting->is_active && $setting->nominal_sukarela_bulanan > 0) {
                 $nominalSukarela = (float) $setting->nominal_sukarela_bulanan;
-                $refNo = 'PAYROLL-SUK-' . date('Ym') . '-' . strtoupper(Str::random(4));
+                $refNo = 'PAYROLL-SUK-' . $monthPrefix . '-' . strtoupper(Str::random(4));
 
                 $saving = Saving::create([
                     'member_id' => $member->id,
@@ -123,14 +129,20 @@ class KaryawanService
                 $results['messages'][] = "Simpanan Sukarela Rp " . number_format($nominalSukarela, 0, ',', '.') . " berhasil dipotong dari payroll ({$refNo}).";
             }
 
-            // 2. Potong gaji untuk Angsuran Pinjaman Karyawan
-            $dueInstallments = LoanInstallment::whereHas('loan', function ($q) use ($member) {
-                $q->where('member_id', $member->id)->whereIn('status', ['active', 'disbursed']);
-            })
-            ->where('status', '!=', 'paid')
-            ->orderBy('angsuran_ke')
-            ->take(1)
-            ->get();
+            // 2. Potong gaji untuk Angsuran Pinjaman Karyawan (idempoten per bulan)
+            $alreadyDeductedAngsuran = LoanPayment::whereHas('installment.loan', function ($q) use ($member) {
+                $q->where('member_id', $member->id);
+            })->where('payment_reference', 'like', "PAYROLL-ANGS-{$monthPrefix}-%")->exists();
+
+            $dueInstallments = $alreadyDeductedAngsuran
+                ? collect()
+                : LoanInstallment::whereHas('loan', function ($q) use ($member) {
+                    $q->where('member_id', $member->id)->whereIn('status', ['active', 'disbursed']);
+                })
+                ->where('status', '!=', 'paid')
+                ->orderBy('angsuran_ke')
+                ->take(1)
+                ->get();
 
             foreach ($dueInstallments as $installment) {
                 $nominalAngs = (float) $installment->total_angsuran;

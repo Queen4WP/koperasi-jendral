@@ -45,7 +45,7 @@ class PaymentVerificationController extends Controller
     public function approveSaving(SavingsTransaction $transaction)
     {
         try {
-            $this->savingsService->markPaymentSuccess($transaction->id, auth()->id());
+            $this->savingsService->markPaymentSuccess($transaction->id, $this->resolveAdminUser()?->id);
             return redirect()->route('admin.payments.index')->with('success', 'Pembayaran simpanan berhasil diverifikasi dan disetujui.');
         } catch (Exception $e) {
             return redirect()->back()->with('error', $e->getMessage());
@@ -61,7 +61,7 @@ class PaymentVerificationController extends Controller
         ]);
 
         try {
-            $this->savingsService->markPaymentFailed($transaction->id, auth()->id(), $request->catatan);
+            $this->savingsService->markPaymentFailed($transaction->id, $this->resolveAdminUser()?->id, $request->catatan);
             return redirect()->route('admin.payments.index')->with('success', 'Pembayaran simpanan telah ditolak.');
         } catch (Exception $e) {
             return redirect()->back()->with('error', $e->getMessage());
@@ -77,7 +77,7 @@ class PaymentVerificationController extends Controller
     public function approveLoanPayment(LoanPayment $payment)
     {
         try {
-            $this->loanPaymentService->markPaymentSuccess($payment->id, auth()->id());
+            $this->loanPaymentService->markPaymentSuccess($payment->id, $this->resolveAdminUser()?->id);
             return redirect()->route('admin.payments.index')->with('success', 'Pembayaran angsuran berhasil diverifikasi dan disetujui.');
         } catch (Exception $e) {
             return redirect()->back()->with('error', $e->getMessage());
@@ -93,7 +93,7 @@ class PaymentVerificationController extends Controller
         ]);
 
         try {
-            $this->loanPaymentService->markPaymentFailed($payment->id, auth()->id(), $request->catatan);
+            $this->loanPaymentService->markPaymentFailed($payment->id, $this->resolveAdminUser()?->id, $request->catatan);
             return redirect()->route('admin.payments.index')->with('success', 'Pembayaran angsuran telah ditolak.');
         } catch (Exception $e) {
             return redirect()->back()->with('error', $e->getMessage());

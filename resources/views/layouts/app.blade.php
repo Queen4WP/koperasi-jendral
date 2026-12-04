@@ -130,20 +130,30 @@
 
             <nav class="sidebar-menu" aria-label="Menu Navigasi Portal">
                 @php
-                    $user = auth('kasir')->user() 
-                        ?? auth('finance')->user() 
-                        ?? auth('karyawan')->user() 
-                        ?? auth('admin')->user() 
-                        ?? auth('web')->user() 
-                        ?? auth()->user();
+                    if (request()->is('kasir*')) {
+                        $user = auth('kasir')->user() ?? auth('web')->user();
+                    } elseif (request()->is('finance*')) {
+                        $user = auth('finance')->user() ?? auth('web')->user();
+                    } elseif (request()->is('karyawan*')) {
+                        $user = auth('karyawan')->user() ?? auth('web')->user();
+                    } elseif (request()->is('admin*')) {
+                        $user = auth('admin')->user() ?? auth('web')->user();
+                    } else {
+                        $user = auth('web')->user()
+                            ?? auth('admin')->user()
+                            ?? auth('finance')->user()
+                            ?? auth('kasir')->user()
+                            ?? auth('karyawan')->user()
+                            ?? auth()->user();
+                    }
 
                     $currentUser = $user;
                     $role = $user ? $user->role : 'member';
 
-                    $isKasirPortal = ($role === 'kasir') || request()->is('kasir*');
-                    $isFinancePortal = ($role === 'finance') || request()->is('finance*');
-                    $isKaryawanPortal = ($role === 'karyawan') || request()->is('karyawan*');
-                    $isAdminPortal = ($role === 'admin') || request()->is('admin*');
+                    $isKasirPortal = request()->is('kasir*') || ($role === 'kasir' && !request()->is('admin*', 'finance*', 'karyawan*'));
+                    $isFinancePortal = request()->is('finance*') || ($role === 'finance' && !request()->is('admin*', 'kasir*', 'karyawan*'));
+                    $isKaryawanPortal = request()->is('karyawan*') || ($role === 'karyawan' && !request()->is('admin*', 'finance*', 'kasir*'));
+                    $isAdminPortal = request()->is('admin*') || ($role === 'admin' && !request()->is('finance*', 'kasir*', 'karyawan*'));
 
                     if ($isKasirPortal) {
                         $logoutRoute = route('kasir.logout');
@@ -273,14 +283,14 @@
                     </h3>
                 </div>
                 <div class="topbar-right">
-                    @auth
+                    @if($currentUser)
                         <div style="color: rgba(255,255,255,0.9); font-size: 13px; display: flex; align-items: center; gap: 8px;">
                             <span class="badge" style="background: rgba(255,255,255,0.2); color: #FFFFFF;">
-                                {{ ucfirst(auth()->user()->role) }}
+                                {{ ucfirst($currentUser->role) }}
                             </span>
-                            <span>{{ auth()->user()->name }}</span>
+                            <span>{{ $currentUser->name }}</span>
                         </div>
-                    @endauth
+                    @endif
                 </div>
             </header>
 

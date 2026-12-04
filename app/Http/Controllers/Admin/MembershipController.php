@@ -63,7 +63,7 @@ class MembershipController extends Controller
     public function review(ReviewMembershipRequest $request, Member $member)
     {
         try {
-            $adminId = auth()->id();
+            $adminId = $this->resolveAdminUser()?->id;
             
             if ($request->action === 'approve') {
                 $this->memberService->approveMembership($member->id, $adminId, $request->catatan);
